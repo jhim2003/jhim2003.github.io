@@ -1,0 +1,11 @@
+---
+// about, experience, 프로젝트 같은 하위 페이지의 공통 틀
+import Base from "./Base.astro";
+const { frontmatter } = Astro.props;
+---
+
+<Base title={frontmatter.title} back>
+  <article class="prose">
+    <slot />
+  </article>
+</Base>

@@ -1,0 +1,117 @@
+---
+import { SITE } from "../config";
+
+interface Props {
+  title?: string;
+  back?: boolean;
+}
+
+const { title, back = false } = Astro.props;
+const pageTitle = title ? `${title} — ${SITE.name}` : SITE.name;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={SITE.description} />
+    <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F2F1EE" media="(prefers-color-scheme: light)" />
+    <meta name="author" content="Im Jun Hyuk" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="page">
+      {back && <a href="/" class="back dim">← back</a>}
+
+      <main>
+        <slot />
+      </main>
+
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  /* 색상: 방문자 기기가 다크 모드면 아래 값, 라이트 모드면 그 아래 @media 값이 쓰입니다. */
+  :root {
+    color-scheme: light dark;
+    --bg: #111827;
+    --panel: #1a2333;
+    --line: #2a3548;
+    --line-hover: #3a4760;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #f4d13d;
+    --cursor: #f4d13d;
+    --badge-bg: transparent;
+    --badge-line: #6b5a1a;
+    --badge-text: #f4d13d;
+    --badge-dot: #f4d13d;
+    --avatar-ring: rgba(127, 212, 245, 0.08);
+    --avatar-shadow: rgba(0, 0, 0, 0.45);
+    --green: var(--accent);
+    --blue: #7fd4f5;
+    --mono: "JetBrains Mono", "Noto Sans KR", monospace;
+    --sans: "Noto Sans KR", sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f2f1ee;
+      --panel: #ffffff;
+      --line: #dcdad4;
+      --line-hover: #c4c1b8;
+      --text: #141b2d;
+      --muted: #5b6475;
+      --accent: #8a6a00;
+      --cursor: #e0b800;
+      --badge-bg: #fbf3d0;
+      --badge-line: #e5c84a;
+      --badge-text: #6e5400;
+      --badge-dot: #c9a400;
+      --avatar-ring: rgba(20, 27, 45, 0.05);
+      --avatar-shadow: rgba(20, 27, 45, 0.18);
+      --blue: #1f5f8b;
+    }
+  }
+  :root { interpolate-size: allow-keywords; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font-family: var(--mono); -webkit-font-smoothing: antialiased; }
+  a { color: var(--text); text-decoration: none; }
+  a:hover { color: var(--accent); }
+  .dim { color: var(--muted); }
+  .green { color: var(--green); }
+  .blue { color: var(--blue); }
+
+  .page {
+    min-height: 100vh;
+    padding: 64px 6vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+  }
+  .back { align-self: center; width: 100%; max-width: 600px; font-size: 14px; }
+  main {
+    align-self: center;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  /* 하위 페이지 본문 */
+  .prose { font-family: var(--sans); font-size: 16px; line-height: 1.9; }
+  .prose h1 { font-size: 28px; margin: 0 0 8px; }
+  .prose h2 { font-family: var(--mono); font-size: 14px; color: var(--muted); font-weight: 400; margin: 40px 0 12px; }
+  .prose p, .prose ul { margin: 0 0 16px; }
+  .prose a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+  .prose code { font-family: var(--mono); background: var(--panel); padding: 2px 6px; border-radius: 4px; }
+</style>

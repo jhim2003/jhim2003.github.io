@@ -1,0 +1,176 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { SITE, EXPERIENCE, PERSONAL } from "../config";
+
+// src/pages/projects/ 안의 .md 파일을 자동으로 모읍니다.
+// 파일 이름이 _ 로 시작하면 (예: _예시.md) 사이트에 나오지 않습니다.
+const projects = Object.entries(
+  import.meta.glob("./projects/*.md", { eager: true }),
+)
+  .filter(([path]) => !path.split("/").pop()!.startsWith("_"))
+  .map(([, p]: [string, any]) => ({
+    title: p.frontmatter.title as string,
+    summary: (p.frontmatter.summary ?? "") as string,
+    status: (p.frontmatter.status ?? "") as string,
+    order: (p.frontmatter.order ?? 99) as number,
+    url: p.url as string,
+  }))
+  .sort((a, b) => a.order - b.order);
+---
+
+<Base>
+  <div class="intro">
+    <img class="avatar" src={SITE.avatar} alt={`${SITE.name} profile photo`} width="128" height="128" />
+    <div class="who">
+      <h1>{SITE.name}</h1>
+      <a class="dim mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </div>
+  </div>
+
+  <div class="acc">
+    <details>
+      <summary>
+        <span class="ttl">Projects</span>
+        <Icon name="chevron" />
+      </summary>
+      <div class="body">
+        {projects.length === 0 ? (
+          <div class="card">
+            <span class="card-text">
+              <span class="card-title">Winter project</span>
+              <span class="dim">Coming soon.</span>
+            </span>
+            <span class="badge"><span class="dot" aria-hidden="true"></span>In progress</span>
+          </div>
+        ) : (
+          projects.map((p) => (
+            <a class="card" href={p.url}>
+              <span class="card-text">
+                <span class="card-title">{p.title}</span>
+                {p.summary && <span class="dim">{p.summary}</span>}
+              </span>
+              {p.status && <span class="badge"><span class="dot" aria-hidden="true"></span>{p.status}</span>}
+            </a>
+          ))
+        )}
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="ttl">Experience</span>
+        <Icon name="chevron" />
+      </summary>
+      <div class="body list">
+        {EXPERIENCE.map((x) => (
+          <div class="row">
+            <span>{x.title}</span>
+            <span class="dim mono">{x.period}</span>
+          </div>
+        ))}
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="ttl">Personal</span>
+        <Icon name="chevron" />
+      </summary>
+      <div class="body list">
+        {PERSONAL.map((l) => (
+          <a class="row link" href={l.href} target="_blank" rel="noopener">
+            <Icon name={l.icon} />
+            <span class="grow">{l.label}</span>
+            <span class="dim">{l.text} ↗</span>
+          </a>
+        ))}
+      </div>
+    </details>
+  </div>
+</Base>
+
+<style>
+  .intro { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-bottom: 48px; }
+  .avatar {
+    flex: none;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    object-fit: cover;
+    overflow: hidden;
+    color: transparent; /* 사진을 못 불러와도 글자가 삐져나오지 않게 */
+    border: 2px solid var(--line);
+    background: var(--panel);
+    box-shadow: 0 0 0 8px var(--avatar-ring), 0 12px 32px var(--avatar-shadow);
+  }
+  .who { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  h1 { margin: 0; font-family: var(--sans); font-size: 36px; font-weight: 700; }
+  .mail { font-size: 14px; }
+
+  /* 접기·펼치기 (아코디언) */
+  .acc { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    min-height: 60px;
+    padding: 18px 4px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .ttl { font-family: var(--sans); font-size: 18px; font-weight: 500; }
+  summary:hover .ttl, summary:focus-visible .ttl { color: var(--accent); }
+  summary :global(svg) { color: var(--muted); transition: transform 0.32s ease; }
+  details[open] summary :global(svg) { transform: rotate(90deg); }
+
+  /* 펼칠 때 부드럽게 (지원하는 브라우저에서만, 나머지는 바로 펼쳐짐) */
+  details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition: block-size 0.32s ease, content-visibility 0.32s allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+
+  .body { padding: 0 0 20px; display: flex; flex-direction: column; gap: 10px; }
+  .list { padding: 0 4px 20px; gap: 0; font-family: var(--sans); font-size: 15px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+  .link { justify-content: flex-start; gap: 12px; font-family: var(--mono); font-size: 14px; }
+  .grow { flex: 1; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+
+  .card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  a.card:hover { border-color: var(--line-hover); }
+  .card-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-family: var(--sans); font-size: 14px; }
+  .card-title { font-size: 16px; font-weight: 500; color: var(--text); }
+  .badge {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--badge-line);
+    background: var(--badge-bg);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--badge-text);
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--badge-dot); }
+
+  @media (prefers-reduced-motion: reduce) {
+    summary :global(svg), details::details-content { transition: none; }
+  }
+</style>
