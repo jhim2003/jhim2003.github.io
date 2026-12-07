@@ -14,7 +14,7 @@ export const SITE = {
 
 // Experience 칸. 위에서부터 순서대로 나옵니다.
 export const EXPERIENCE = [
-  { title: "Yonsei University, [Major]", period: "[Year] –" },
+  { title: "Yonsei University, B.S. in Mathematics", period: "2023 –" },
   { title: "[Activity / Internship]", period: "[Period]" },
 ];
 
