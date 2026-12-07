@@ -1,0 +1,133 @@
+---
+import Base from "./Base.astro";
+
+const { frontmatter } = Astro.props;
+---
+
+<Base title={frontmatter.title} back>
+  <article class="project-wrap">
+    <header class="proj-header">
+      <div class="proj-top">
+        {frontmatter.category && <span class="proj-cat">{frontmatter.category}</span>}
+        {frontmatter.number && <span class="proj-num">{frontmatter.number}</span>}
+      </div>
+
+      <h1 class="proj-title">{frontmatter.title}</h1>
+
+      {frontmatter.meta && <p class="proj-meta">{frontmatter.meta}</p>}
+      {frontmatter.tagline && <p class="proj-tagline">{frontmatter.tagline}</p>}
+
+      {frontmatter.image && (
+        <div class="proj-hero">
+          <img src={frontmatter.image} alt={frontmatter.title} />
+        </div>
+      )}
+    </header>
+
+    <div class="proj-content">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  /* 프로젝트 상세 페이지만 가로폭을 넓혀 2단 카드가 잘 보이게 함 */
+  :global(main), :global(.back) {
+    max-width: 860px !important;
+  }
+
+  .proj-header {
+    margin-bottom: 48px;
+  }
+  .proj-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .proj-num {
+    font-weight: 700;
+  }
+  .proj-title {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 700;
+    line-height: 1.15;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .proj-meta {
+    margin: 14px 0 36px;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .proj-tagline {
+    margin: 0 0 28px;
+    font-family: var(--sans);
+    font-size: clamp(22px, 3.2vw, 32px);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .proj-hero {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .proj-hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* 01, 02 좌우 2단 카드 스타일 */
+  .proj-content :global(.feature-card) {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 32px;
+    padding: 36px;
+    margin-bottom: 20px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    font-family: var(--sans);
+  }
+  .proj-content :global(.feature-num) {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .proj-content :global(.feature-left h2) {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+  .proj-content :global(.feature-right p) {
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+  .proj-content :global(.feature-right p:last-child) {
+    margin-bottom: 0;
+  }
+
+  /* 모바일에서는 위아래 1단으로 자동 정렬 */
+  @media (max-width: 680px) {
+    .proj-content :global(.feature-card) {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 24px;
+    }
+  }
+</style>
